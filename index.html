@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Calculadora de equações</title>
+<meta name="claude:search" content="Calculadora de equações de 1º e 2º grau para celular e computador. A pessoa digita a equação e vê as raízes e o passo a passo, com Delta e Bhaskara. Também faz contas comuns.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%2210%22%20y%3D%224%22%20width%3D%2244%22%20height%3D%2256%22%20rx%3D%228%22%20fill%3D%22%232d52d0%22/%3E%3Crect%20x%3D%2216%22%20y%3D%2210%22%20width%3D%2232%22%20height%3D%2214%22%20rx%3D%223%22%20fill%3D%22%23e0e7fb%22/%3E%3Cg%20fill%3D%22%23fff%22%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2234%22%20r%3D%223.5%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2234%22%20r%3D%223.5%22/%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2234%22%20r%3D%223.5%22/%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2244%22%20r%3D%223.5%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2244%22%20r%3D%223.5%22/%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2244%22%20r%3D%223.5%22/%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2254%22%20r%3D%223.5%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2254%22%20r%3D%223.5%22/%3E%3C/g%3E%3Crect%20x%3D%2238%22%20y%3D%2250%22%20width%3D%228%22%20height%3D%228%22%20rx%3D%222%22%20fill%3D%22%23ffd166%22/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#eef1f6;--card:#fff;--ink:#17202f;--mut:#5d6879;--key:#f1f3f8;--op:#e0e7fb;--ac:#2d52d0;--on:#fff;--err:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#10141c;--card:#1a202c;--ink:#eef1f7;--mut:#a3adbf;--key:#262e3d;--op:#2d3a60;--ac:#8aa6ff;--on:#10141c;--err:#ff9d94}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:16px}
+main{max-width:860px;margin:0 auto;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+h1{font-size:1.3rem;margin:0;grid-column:1/-1}
+.card{background:var(--card);border-radius:16px;padding:14px;min-width:0}
+button{font:inherit;border:0;border-radius:10px;background:var(--key);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-offset:1px}
+@media(min-width:760px){main{grid-template-columns:1fr 1fr;align-items:start}}
+</style>
+</head>
+<body>
+<main>
+<h1>Calculadora de equações</h1>
+
+<style>
+#eq{width:100%;font-size:1.5rem;padding:12px;border-radius:10px;border:2px solid var(--op);background:var(--card);color:var(--ink)}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.keys button{min-height:50px;font-size:1.2rem}
+.keys .o{background:var(--op)}
+.keys .go{background:var(--ac);color:var(--on);font-weight:700;grid-column:span 3}
+.keys .w{grid-column:span 2}
+.keys .w5{grid-column:1/-1}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:2px .15em;line-height:1.25}
+.fr>span:last-child{border-top:2px solid currentColor;padding:0 .25em}
+.fr>span:first-child{padding:0 .25em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#previa{font-size:1.4rem;margin-top:8px;overflow-x:auto}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center;color:var(--mut);font-size:.9rem}
+.ex button{padding:6px 10px}
+</style>
+<style>
+.modos{grid-column:1/-1;display:flex;gap:6px}
+.modos button{flex:1;padding:10px;background:var(--card)}
+.modos button[aria-pressed=true]{background:var(--ac);color:var(--on);font-weight:700}
+#minha{width:100%;font:1.2rem/1.6 system-ui,sans-serif;padding:10px;border-radius:10px;border:2px solid var(--op);background:var(--card);color:var(--ink);resize:vertical}
+body:not(.conf) .sc{display:none!important}
+body:not(.mais) .fx{display:none!important}
+#mais{margin-top:8px;width:100%;padding:8px}
+#passos li.ok::marker,#passos li.ok b{color:#1f8a4c}
+#passos li.no{background:color-mix(in srgb,var(--err) 12%,transparent);border-radius:8px;padding:6px}
+#passos small{display:block;color:var(--mut)}
+#passos li.no small{color:var(--err);font-size:.95rem}
+</style>
+<div class="modos"><button id="m0" aria-pressed="true">Resolver</button><button id="m1" aria-pressed="false">Conferir minha conta</button><button id="m2" aria-pressed="false">Criador de contas</button></div>
+<style>
+body:not(.criar) #criador,body.criar .calc{display:none!important}
+#criador{grid-column:1/-1}
+.op{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+#criador select,#campos input{font:inherit;width:100%;padding:10px;border-radius:10px;border:2px solid var(--op);background:var(--card);color:var(--ink)}
+#criador .op button,#resp>.op button{padding:11px}
+#criador .pri{background:var(--ac);color:var(--on);font-weight:700}
+#nova{width:100%;margin-top:10px;padding:12px}
+#conta{font-size:1.6rem;font-weight:700;margin:16px 0;overflow-x:auto;text-align:center}
+#campos label{display:flex;gap:8px;align-items:center;margin-bottom:8px;font-size:1.2rem;white-space:nowrap}
+#campos input.ok{border-color:#1f8a4c}
+#campos input.no{border-color:var(--err)}
+#fb{font-weight:700;margin:10px 0;min-height:1.4em}
+#fb.ok{color:#1f8a4c}#fb.no{color:var(--err)}
+#pontos{color:var(--mut);margin:10px 0 0}
+</style>
+<section class="card" id="criador">
+<div class="op">
+<label>Grau<select id="grau"><option value="1">1º grau</option><option value="2">2º grau</option><option value="3">3º grau</option></select></label>
+<label>Dificuldade<select id="dif"><option value="0">Fácil</option><option value="1">Médio</option><option value="2">Difícil</option></select></label>
+<label>Resposta<select id="formato"><option value="i">Número exato</option><option value="v">Com vírgula</option></select></label>
+<label>Escrita<select id="escrita"><option value="j">Junto: 2x</option><option value="s">Separado: 2 × x</option></select></label>
+</div>
+<button id="nova" class="pri" type="button">Nova conta</button>
+<div id="conta"></div>
+<div id="resp">
+<div id="campos"></div>
+<div class="op"><button id="verificar" class="pri" type="button">Verificar</button><button id="gabarito" type="button">Mostrar resposta</button><button id="passo" type="button">Ver passo a passo</button><button id="minhaconta" type="button">Conferir minha conta</button><button id="apagar" type="button">🗑 Apagar conta</button></div>
+<div id="fb" aria-live="polite"></div>
+</div>
+<p id="pontos"></p>
+</section>
+<section class="card calc">
+<label for="eq">Digite a equação</label>
+<input id="eq" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="x² - 5x + 6 = 0">
+<div id="previa" hidden></div>
+<div class="sc">
+<label for="minha">Sua resolução (um passo por linha)</label>
+<textarea id="minha" rows="6" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Δ = 25 - 24 = 1&#10;x = (5 ± 1) / 2&#10;x1 = 3&#10;x2 = 2"></textarea>
+</div>
+<div class="keys" id="keys"></div>
+<button id="mais" type="button" aria-expanded="false">Mais funções</button>
+<div class="ex">Exemplos:
+<button data-ex="2x + 3 = 11">2x + 3 = 11</button>
+<button data-ex="x² - 5x + 6 = 0">x² - 5x + 6 = 0</button>
+<button data-ex="x² + 2x + 5 = 0">x² + 2x + 5 = 0</button>
+<button data-ex="3(x - 1) = x/2 + 7">3(x - 1) = x/2 + 7</button>
+<button data-ex="6/(x - 1) = 3">6/(x - 1) = 3</button>
+<button data-ex="√(x) + 1 = 2">√(x) + 1 = 2</button>
+<button data-ex="x³ - 6x² + 11x - 6 = 0">x³ - 6x² + 11x - 6 = 0</button>
+<button data-ex="2^x = 32">2^x = 32</button>
+<button data-ex="x/2 + 1/3 = 5/6">x/2 + 1/3 = 5/6</button>
+</div>
+</section>
+
+<style>
+#res{font-size:1.45rem;font-weight:700;color:var(--ac);white-space:pre-line;overflow-wrap:anywhere}
+#res.err{color:var(--err);font-size:1.05rem}
+#tipo{color:var(--mut);margin:0 0 6px}
+#passos{padding-left:20px;margin:12px 0 0;overflow-wrap:anywhere}
+#passos li{margin-bottom:8px}
+</style>
+<section class="card calc" aria-live="polite">
+<p id="tipo">Resultado</p>
+<div id="res"></div>
+<ol id="passos"></ol>
+</section>
+</main>
+
+<script>
+const $=i=>document.getElementById(i), inp=$('eq');
+
+// polinômios: [c0, c1, c2, ...]
+const trim=p=>{const m=Math.max(1,...p.map(Math.abs));while(p.length>1&&Math.abs(p[p.length-1])<1e-12*m)p.pop();return p};
+const add=(a,b,s=1)=>trim(Array.from({length:Math.max(a.length,b.length)},(_,i)=>(a[i]||0)+s*(b[i]||0)));
+const mul=(a,b)=>{if(a.length+b.length>12)throw'Essa equação tem grau alto demais.';const r=Array(a.length+b.length-1).fill(0);a.forEach((x,i)=>b.forEach((y,j)=>r[i+j]+=x*y));return trim(r)};
+
+// cada expressão é (n + m·√R) / d, com n, m, d e R polinômios
+const vP=(p,x)=>p.reduce((s,c,k)=>s+c*x**k,0);
+function parse(src){
+  const t=src.toLowerCase().replace(/\s+/g,'').replace(/,/g,'.').replace(/²/g,'^2').replace(/³/g,'^3').replace(/[−–]/g,'-').replace(/[×·]/g,'*').replace(/[÷:]/g,'/');
+  let i=0,R=null;const dens=[],divRaiz=[];
+  const eat=c=>t[i]===c&&(i++,true);
+  const zero=p=>p.length===1&&p[0]===0;
+  const igual=(a,b)=>a.length===b.length&&a.every((v,j)=>v===b[j]);
+  const fr=(n,d=[1],m=[0])=>d.length===1?{n:n.map(c=>c/d[0]),m:m.map(c=>c/d[0]),d:[1]}:{n,m,d};
+  const soma=(a,b,s=1)=>igual(a.d,b.d)?fr(add(a.n,b.n,s),a.d,add(a.m,b.m,s)):fr(add(mul(a.n,b.d),mul(b.n,a.d),s),mul(a.d,b.d),add(mul(a.m,b.d),mul(b.m,a.d),s));
+  const prodN=(a,b)=>zero(a.m)||zero(b.m)?mul(a.n,b.n):add(mul(a.n,b.n),mul(mul(a.m,b.m),R));
+  const vezes=(a,b)=>fr(prodN(a,b),mul(a.d,b.d),add(mul(a.n,b.m),mul(a.m,b.n)));
+  const divide=(a,b)=>{
+    if(zero(b.n)&&zero(b.m))throw'Não existe divisão por zero.';
+    if(zero(b.m)){if(b.n.length>1)dens.push(b.n);return fr(mul(a.n,b.d),mul(a.d,b.n),mul(a.m,b.d))}
+    const conj={n:b.n,m:b.m.map(c=>-c),d:[1]},norma=add(mul(b.n,b.n),mul(mul(b.m,b.m),R),-1);
+    if(zero(norma))throw'Não consigo resolver essa divisão com raiz.';
+    divRaiz.push(b);const c=vezes(a,conj);return fr(mul(c.n,b.d),mul(c.d,norma),mul(c.m,b.d))};
+  const constante=v=>zero(v.m)&&v.n.length===1&&v.d.length===1;
+  const expr=()=>{let v=term();for(;;){if(eat('+'))v=soma(v,term());else if(eat('-'))v=soma(v,term(),-1);else return v}};
+  const term=()=>{let v=unary();for(;;){
+    if(eat('*'))v=vezes(v,unary());
+    else if(eat('/'))v=divide(v,unary());
+    else if(i<t.length&&/[\dx(√.]/.test(t[i]))v=vezes(v,power());
+    else return v}};
+  const neg=v=>({n:v.n.map(c=>-c),m:v.m.map(c=>-c),d:v.d});
+  const unary=()=>eat('-')?neg(unary()):eat('+')?unary():power();
+  const power=()=>{let v=atom();if(eat('^')){const e=unary();if(!constante(e)||!Number.isInteger(e.n[0])||e.n[0]<0||e.n[0]>10)throw'Use expoentes inteiros de 0 a 10.';let r=fr([1]);for(let k=0;k<e.n[0];k++)r=vezes(r,v);v=r}return v};
+  const atom=()=>{
+    if(eat('x'))return fr([0,1]);
+    if(eat('(')){const v=expr();if(!eat(')'))throw'Falta fechar um parêntese.';return v}
+    if(eat('√')){const v=power();
+      if(constante(v)){if(v.n[0]<0)throw'Não existe raiz quadrada real de número negativo.';return fr([Math.sqrt(v.n[0])])}
+      if(!zero(v.m))throw'Ainda não resolvo raiz dentro de raiz.';
+      if(v.d.length>1)throw'Ainda não resolvo x no denominador dentro da raiz.';
+      if(R&&!igual(R,v.n))throw'Por enquanto só resolvo um tipo de raiz com x em cada equação.';
+      R=v.n;return fr([0],[1],[1])}
+    const m=/^(\d+\.?\d*|\.\d+)/.exec(t.slice(i));
+    if(!m)throw'A conta está incompleta ou tem um símbolo que não reconheço.';
+    i+=m[0].length;return fr([+m[0]])};
+  const a=expr();let b=null;
+  if(eat('='))b=expr();
+  if(i<t.length)throw'Confira a equação: há um símbolo sobrando ou não reconhecido.';
+  if(!b){if(a.d.length>1||R)throw'Para resolver, inclua o sinal = (por exemplo, = 0).';return{l:a.n,r:null,dens,raiz:null,vale:()=>true}}
+  // multiplica em cruz; se sobrar raiz, isola e eleva ao quadrado
+  const mesmo=igual(a.d,b.d),cruz=(p,d)=>mesmo?p:mul(p,d);
+  let l=cruz(a.n,b.d),r=cruz(b.n,a.d),raiz=null;
+  const A=add(l,r,-1),B=add(cruz(a.m,b.d),cruz(b.m,a.d),-1);
+  if(!zero(B)){raiz=R;l=mul(A,A);r=mul(mul(B,B),R)}
+  if([...l,...r].some(c=>!isFinite(c)))throw'Os números ficaram grandes demais.';
+  // o valor de x serve na equação original?
+  const vale=x=>{
+    if(proibido(dens,x))return false;
+    if(!R)return true;
+    if(divRaiz.some(e=>Math.abs(vP(e.n,x)+vP(e.m,x)*Math.sqrt(Math.max(0,vP(R,x))))<=1e-7))return false;
+    const q=vP(R,x);if(q<-1e-9)return false;
+    const u=vP(A,x),v=vP(B,x)*Math.sqrt(Math.max(0,q));
+    return zero(B)||Math.abs(u+v)<=1e-6*Math.max(1,Math.abs(u),Math.abs(v))};
+  return{l,r,dens,raiz,vale}
+}
+// o valor de x zera algum denominador?
+const proibido=(dens,x)=>dens.some(d=>Math.abs(vP(d,x))<=1e-7*Math.max(1,...d.map((c,k)=>Math.abs(c*x**k))));
+
+const num=v=>{if(Math.abs(v)<1e-12)return'0';return String(+v.toPrecision(10)).replace('.',',')};
+const par=v=>v<0?`(${num(v)})`:num(v);
+// fração simples, se houver
+function frac(v){for(let d=2;d<=1000;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9)return`${n}/${d}`}return null}
+function val(v){if(Math.abs(v-Math.round(v))<1e-9)return num(Math.round(v));const f=frac(v);return f?`${f} ≈ ${num(+v.toFixed(6))}`:num(v)}
+function poly(p){let s='';for(let k=p.length-1;k>=0;k--){const c=p[k];if(!c&&p.length>1)continue;const a=Math.abs(c);s+=s?(c<0?' - ':' + '):(c<0?'-':'');s+=(k&&a===1?'':num(a))+(k?'x':'')+(k===2?'²':k>2?'^'+k:'')}return s||'0'}
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+
+// forma exata com radical, para coeficientes inteiros
+function exata(a,b,D){
+  if(![a,b,D].every(Number.isSafeInteger)||Math.abs(D)>1e10)return null;
+  let m=Math.abs(D),k=1;
+  for(let f=2;f*f<=m;f++)while(m%(f*f)===0){m/=f*f;k*=f}
+  if(m===1&&D>0)return null;
+  let p=-b,q=2*a;if(q<0){p=-p;q=-q}
+  const g=gcd(gcd(p,k),q);p/=g;k/=g;q/=g;
+  const rad=(k>1?k:'')+(m>1?'√'+m:'')||'1';
+  const im=D<0?(rad==='1'?'i':(m>1?rad+' × i':rad+'i')):rad;
+  const top=(p?p+' ± ':'±')+im;
+  return q>1?`(${top}) / ${q}`:top
+}
+
+function solve(src){
+  const {l,r,dens,raiz,vale}=parse(src);
+  if(!r){
+    if(l.length>1)throw'Para resolver, inclua o sinal = (por exemplo, = 0).';
+    return{tipo:'Conta',res:'= '+val(l[0]),passos:[]}
+  }
+  const p=add(l,r,-1),g=p.length-1,passos=[`Levando tudo para o lado esquerdo: <b>${poly(p)} = 0</b>`];
+  const temX=src.toLowerCase().includes('x');
+  const conds=[...new Set(dens.map(d=>`${poly(d)} ≠ 0`))];
+  if(conds.length)passos.unshift(`Há x no denominador, então: <b>${conds.join(' e ')}</b>`);
+  if(raiz)passos.splice(0,1,`Há x dentro da raiz. Isolando a raiz e elevando os dois lados ao quadrado: <b>${poly(p)} = 0</b>`,`Condição: ${poly(raiz)} ≥ 0. Ao elevar ao quadrado podem surgir valores falsos, por isso cada um é testado na equação original.`);
+  const semSol=(tipo,x)=>{passos.push(`x = ${val(x)} não serve na equação original.`);return{tipo,res:'Sem solução',passos}};
+  if(g>2)throw`Essa equação é de grau ${g}. Só resolvo 1º e 2º grau.`;
+  if(g===0){
+    const ok=Math.abs(p[0])<1e-9;
+    return{tipo:temX?'O x se cancelou':'Igualdade sem x',res:!temX?(ok?'Verdadeiro':'Falso'):ok?(conds.length?'Infinitas soluções, desde que nenhum denominador seja zero':'Infinitas soluções'):'Sem solução',passos}
+  }
+  if(g===1){
+    const [b,a]=p,x=-b/a;
+    passos.push(`Isolando o termo com x: ${poly([0,a])} = ${num(-b)}`,`Dividindo por ${par(a)}: x = ${num(-b)} / ${par(a)}`);
+    if(!vale(x))return semSol('Equação do 1º grau',x);
+    return{tipo:'Equação do 1º grau',res:'x = '+val(x),passos}
+  }
+  const [c,b,a]=p,D0=b*b-4*a*c,D=Math.abs(D0)<1e-12*Math.max(b*b,Math.abs(4*a*c))?0:D0;
+  passos.push(`Coeficientes: a = ${num(a)}, b = ${num(b)}, c = ${num(c)}`,
+    `Δ = b² - 4ac = ${par(b)}² - 4 × ${par(a)} × ${par(c)} = <b>${num(D)}</b>`,
+    `Bhaskara: x = (-b ± √Δ) / 2a = (${num(-b)} ± √${par(D)}) / ${par(2*a)}`);
+  let res;
+  if(D>0){
+    const q=-(b+(b<0?-1:1)*Math.sqrt(D))/2,xs=[q/a,c/q].sort((m,n)=>m-n);
+    passos.push('Δ > 0: há duas raízes reais diferentes.');
+    const bons=xs.filter(vale);
+    xs.filter(x=>!vale(x)).forEach(x=>passos.push(`x = ${val(x)} não serve na equação original.`));
+    res=bons.length===2?`x₁ = ${val(bons[0])}\nx₂ = ${val(bons[1])}`:bons.length?'x = '+val(bons[0]):'Sem solução';
+  }else if(D===0){
+    if(!vale(-b/(2*a)))return semSol('Equação do 2º grau',-b/(2*a));
+    passos.push('Δ = 0: há uma raiz real dupla.');
+    res='x = '+val(-b/(2*a));
+  }else{
+    const re=-b/(2*a),im=Math.sqrt(-D)/Math.abs(2*a),s=Math.abs(im-1)<1e-12?'':num(+im.toFixed(6));
+    passos.push('Δ < 0: não há raízes reais. As raízes são complexas (i² = -1).');
+    const base=Math.abs(re)<1e-12?'':num(+re.toFixed(6))+' ';
+    res=`x₁ = ${base}${base?'- ':'-'}${s}i\nx₂ = ${base}${base?'+ ':''}${s}i`;
+  }
+  const ex=D?exata(a,b,D):null;
+  if(ex)passos.push(`Forma exata: <b>x = ${ex}</b>`);
+  passos.push(`Vértice da parábola: (${num(+(-b/(2*a)).toFixed(6))}; ${num(+(-D/(4*a)).toFixed(6))})`);
+  return{tipo:'Equação do 2º grau',res,passos}
+}
+
+// ---------- qualquer equação: cálculo numérico ----------
+const FUN={sen:v=>Math.sin(v*Math.PI/180),sin:v=>Math.sin(v*Math.PI/180),cos:v=>Math.cos(v*Math.PI/180),tg:v=>Math.tan(v*Math.PI/180),tan:v=>Math.tan(v*Math.PI/180),log:Math.log10,ln:Math.log,abs:Math.abs,'√':Math.sqrt,'∛':Math.cbrt};
+function monta(src){
+  const t=src.toLowerCase().replace(/\s+/g,'').replace(/,/g,'.').replace(/²/g,'^2').replace(/³/g,'^3').replace(/[−–]/g,'-').replace(/[×·]/g,'*').replace(/[÷:]/g,'/');
+  let i=0;
+  const eat=c=>t.startsWith(c,i)&&(i+=c.length,true);
+  const expr=()=>{let v=term();for(;;){const a=v;if(eat('+')){const b=term();v=x=>a(x)+b(x)}else if(eat('-')){const b=term();v=x=>a(x)-b(x)}else return v}};
+  const term=()=>{let v=unary();for(;;){const a=v;
+    if(eat('*')){const b=unary();v=x=>a(x)*b(x)}
+    else if(eat('/')){const b=unary();v=x=>{const d=b(x);return d===0?NaN:a(x)/d}}
+    else if(/^([\dx(√∛π.]|sen|sin|cos|tg|tan|log|ln|abs|e)/.test(t.slice(i))){const b=power();v=x=>a(x)*b(x)}
+    else return v}};
+  const unary=()=>{if(eat('-')){const a=unary();return x=>-a(x)}return eat('+')?unary():power()};
+  const power=()=>{const a=atom();if(!eat('^'))return a;const b=unary();return x=>a(x)**b(x)};
+  const atom=()=>{
+    if(eat('x'))return x=>x;
+    if(eat('π'))return()=>Math.PI;
+    if(eat('(')){const v=expr();if(!eat(')'))throw'Falta fechar um parêntese.';return v}
+    for(const n in FUN)if(eat(n)){const a=power(),f=FUN[n];return x=>f(a(x))}
+    if(eat('e'))return()=>Math.E;
+    const m=/^(\d+\.?\d*|\.\d+)/.exec(t.slice(i));
+    if(!m)throw'A conta está incompleta ou tem um símbolo que não reconheço.';
+    i+=m[0].length;const k=+m[0];return()=>k};
+  const l=expr(),r=eat('=')?expr():null;
+  if(i<t.length)throw'Confira a equação: há um símbolo sobrando ou não reconhecido.';
+  return{l,r,trig:/(sen|sin|cos|tg|tan)/.test(t),temX:t.includes('x')}
+}
+// procura as soluções reais de l(x) = r(x)
+function reais(e){
+  const f=x=>e.l(x)-e.r(x),escala=x=>Math.max(1,Math.abs(e.l(x)),Math.abs(e.r(x)));
+  const plano=x=>Number.isFinite(f(x))&&Math.abs(f(x))<=1e-8*escala(x);
+  // zero de verdade: perto dele a função se afasta de zero
+  const zero=x=>{if(!plano(x))return false;const h=1e-3*Math.max(1,Math.abs(x)),base=10*Math.abs(f(x))+1e-200;return Math.abs(f(x+h))>base||Math.abs(f(x-h))>base};
+  const xs=[];for(let k=-20000;k<=20000;k++)xs.push(k/100);
+  for(let v=200;v<1e7;v*=1.01)xs.push(v,-v);
+  xs.sort((a,b)=>a-b);
+  if(e.trig){xs.length=0;for(let k=-36000;k<=36000;k++)xs.push(k/100)}
+  const ys=xs.map(f);
+  const meio=xs.filter((x,i)=>Math.abs(x)<=200&&Number.isFinite(ys[i]));
+  const iguais=meio.filter(x=>f(x)===0||Math.abs(f(x))<=1e-9*Math.max(Math.abs(e.l(x)),Math.abs(e.r(x))));
+  if(meio.length&&iguais.length>.98*meio.length)return{todas:true,lista:[]};
+  if(iguais.length>100)return{todas:false,parte:true,lista:[]};
+  const achou=[];
+  const junta=x=>{if(Math.abs(x-Math.round(x))<1e-6&&zero(Math.round(x)))x=Math.round(x);
+    if(zero(x)&&!achou.some(r=>Math.abs(r-x)<=1e-5*Math.max(1,Math.abs(x))))achou.push(x)};
+  for(let i=0;i<xs.length&&achou.length<60;i++){
+    const a=xs[i],b=xs[i+1],u=ys[i],v=ys[i+1],w=ys[i-1];
+    if(u===0)junta(a);
+    if(b===undefined)break;
+    if(Number.isFinite(u)!==Number.isFinite(v)){ // beira do domínio
+      let bom=Number.isFinite(u)?a:b,mau=bom===a?b:a;
+      for(let k=0;k<80;k++){const m=(bom+mau)/2;Number.isFinite(f(m))?bom=m:mau=m}
+      junta(bom);junta(mau)}
+    if(u*v<0){let lo=a,hi=b,s=u;for(let k=0;k<80;k++){const m=(lo+hi)/2,y=f(m);if(y*s>0)lo=m;else hi=m}junta((lo+hi)/2)}
+    else if(i&&Math.abs(u)<=Math.abs(w)&&Math.abs(u)<=Math.abs(v)&&w*u>0&&u*v>0){ // encosta no zero
+      let lo=xs[i-1],hi=b;for(let k=0;k<90;k++){const m=lo+(hi-lo)/3,n=hi-(hi-lo)/3;Math.abs(f(m))<Math.abs(f(n))?hi=n:lo=m}junta((lo+hi)/2)}
+  }
+  return{todas:false,lista:achou.sort((a,b)=>a-b)}
+}
+// todas as raízes (inclusive complexas) de um polinômio
+function complexas(p){
+  const n=p.length-1,q=p.map(c=>c/p[n]),raio=1+Math.max(...q.slice(0,n).map(Math.abs));
+  const C=(a,b)=>[a,b],m=(a,b)=>C(a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]),sub=(a,b)=>C(a[0]-b[0],a[1]-b[1]);
+  let z=Array.from({length:n},(_,k)=>C(raio/2*Math.cos(2*Math.PI*k/n+.4),raio/2*Math.sin(2*Math.PI*k/n+.4)));
+  for(let it=0;it<600;it++)z=z.map((a,i)=>{
+    let v=C(1,0);for(let k=n-1;k>=0;k--){v=m(v,a);v[0]+=q[k]}
+    let d=C(1,0);z.forEach((b,j)=>{if(i!==j)d=m(d,sub(a,b))});
+    const s=d[0]**2+d[1]**2||1e-30,w=m(v,C(d[0]/s,-d[1]/s));return sub(a,w)});
+  const grupos=[];
+  z.forEach(a=>{const g=grupos.find(g=>Math.hypot(g[0][0]-a[0],g[0][1]-a[1])<1e-2*Math.max(1,Math.hypot(...a)));g?g.push(a):grupos.push([a])});
+  return grupos.map(g=>g.reduce((s,a)=>[s[0]+a[0]/g.length,s[1]+a[1]/g.length],[0,0])).filter(a=>Math.abs(a[1])>1e-4).sort((a,b)=>a[0]-b[0]||a[1]-b[1])
+}
+const curto=v=>Math.abs(v-Math.round(v))<1e-8?num(Math.round(v)):num(+v.toPrecision(8));
+const lista=rs=>rs.map((r,i)=>`x${rs.length>1?'<sub>'+(i+1)+'</sub>':''} = ${curto(r)}`);
+function geral(src){
+  const e=monta(src);
+  if(!e.r){
+    if(e.temX)throw'Para resolver, inclua o sinal = (por exemplo, = 0).';
+    const v=e.l(0);if(!Number.isFinite(v))throw'Essa conta não tem resultado real.';
+    return{tipo:'Conta',res:'= '+val(v),passos:[]}
+  }
+  const {todas,parte,lista:rs}=reais(e);
+  if(parte)return{tipo:'Equação',res:'Infinitas soluções em um intervalo de valores de x',passos:['A igualdade vale para um trecho inteiro, não só para alguns valores.']};
+  let poli=null;try{const o=parse(src);if(!o.raiz){const p=add(o.l,o.r,-1);if(p.length>1)poli={p,vale:o.vale}}}catch{}
+  const passos=[],g=poli?poli.p.length-1:0;
+  const tipo=g>2?`Equação de grau ${g}`:'Equação (solução numérica)';
+  if(todas)return{tipo,res:e.temX?'Infinitas soluções (onde a expressão existe)':'Verdadeiro',passos};
+  if(poli)passos.push(`Levando tudo para um lado: <b>${poly(poli.p)} = 0</b>`);
+  passos.push('Soluções reais encontradas testando valores de x e refinando cada uma (resultado aproximado).');
+  if(e.trig)passos.push('Ângulos em graus. Funções como seno e cosseno podem ter infinitas soluções; aparecem só as de -360° a 360°.');
+  const mostra=e.trig?rs.filter(r=>Math.abs(r)<=360.000001):rs;
+  const linhas=lista(mostra).map(s=>s.replace(/<sub>(\d+)<\/sub>/,(_,n)=>[...n].map(d=>'₀₁₂₃₄₅₆₇₈₉'[d]).join('')));
+  if(g>2){const cs=complexas(poli.p);
+    if(cs.length){passos.push('Raízes complexas: '+cs.map(([a,b])=>`<b>${Math.abs(a)<1e-8?'':curto(+a.toFixed(8))+(b<0?' - ':' + ')}${Math.abs(a)<1e-8&&b<0?'-':''}${curto(+Math.abs(b).toFixed(8)).replace(/^1$/,'')}i</b>`).join(', '))}}
+  if(rs.length>=60)passos.push('Há muitas soluções; a lista mostra só as primeiras.');
+  return{tipo,res:linhas.join('\n')||(g>2?'Nenhuma raiz real':'Não encontrei solução real'),passos,raizes:mostra}
+}
+// conferir a conta em equações que não são de 1º ou 2º grau
+function confereGeral(eq,texto){
+  const o=geral(eq),rs=o.raizes;if(!rs)throw'Escreva uma equação com x e o sinal =.';
+  const tr=monta(eq).trig,perto=(a,b)=>Math.abs(a-b)<=1e-4*Math.max(1,Math.abs(b));
+  const certas=rs.map(curto).join(' ; ')||'não haver solução real',achadas=new Set();
+  const marca=v=>rs.forEach((r,i)=>perto(v,r)&&achadas.add(i));
+  const vals=s=>(s.includes('±')?[s.replace(/±/g,'+'),s.replace(/±/g,'-')]:[s]).map(u=>{const q=monta(u);if(q.r||q.temX)throw 0;return q.l(0)});
+  function linha(orig){
+    const t=orig.toLowerCase().trim().replace(/^x\s*(?:'{1,3}|[₁-₉]|_?\d(?=\s*=))\s*=/,'x=');
+    if(/sem solu|n(ã|a)o (tem|há|existe)|∅/.test(t))return rs.length?[0,`Existe solução: ${certas}.`]:[1];
+    const partes=t.split(/\s+(?:ou|e)\s+|;|,\s+(?=x)/);
+    if(partes.length>1){const a=partes.map(linha);return a.find(r=>r[0]===0)||a.find(r=>r[0]===2)||[1]}
+    const segs=t.split(/=|≈/).map(s=>s.trim());
+    if(segs.length<2||segs.some(s=>!s))return[2];
+    if(segs[0]==='x'&&segs.slice(1).every(s=>!s.includes('x'))){
+      for(const s of segs.slice(1))for(const v of vals(s)){
+        if(!rs.some(r=>perto(v,r)))return[0,`x = ${curto(v)} não serve. O certo é ${certas}.`];marca(v)}
+      return[1]}
+    for(let i=1;i<segs.length;i++){
+      const q=monta(segs[i-1]+'='+segs[i]);
+      if(!q.temX){const a=q.l(0),b=q.r(0);if(!perto(a,b))return[0,`A conta não fecha: ${curto(a)} é diferente de ${curto(b)}.`];continue}
+      const s=reais(q);if(s.parte)return[2];const dela=tr?s.lista.filter(r=>Math.abs(r)<=360.000001):s.lista;
+      if(s.todas||dela.length!==rs.length||!dela.every((v,j)=>perto(v,rs[j])))
+        return[0,`Esta linha tem soluções ${s.todas?'infinitas':dela.map(curto).join(' ; ')||'nenhuma'}, mas a equação original tem ${certas}.`]}
+    return[1]}
+  const itens=texto.split('\n').map(s=>s.trim()).filter(Boolean).map(x=>{let r;try{r=linha(x)}catch{r=[2]}return{x,est:r[0],msg:r[1]}});
+  if(!itens.length)return{tipo:'Conferência',res:'',passos:['Escreva sua resolução, um passo por linha, e toque em Conferir.'],classes:[]};
+  const erro=itens.findIndex(l=>l.est===0),nl=itens.some(l=>l.est===2);
+  const res=erro>=0?`✗ Tem um erro na linha ${erro+1}.`:nl?'Não consegui conferir tudo. Veja as linhas com "?".':achadas.size<rs.length?'Os passos estão certos até aqui, mas falta chegar em todos os valores de x.':'✓ Está certo!';
+  return{tipo:'Conferência da sua conta',res,ruim:erro>=0,
+    passos:itens.map((l,i)=>`<b>${['✗','✓','?'][l.est]}</b> ${esc(l.x)}`+(l.est===0?`<small>${i>erro?`Também não está certa. Corrija primeiro a linha ${erro+1}.`:esc(l.msg)}</small>`:l.est===2?'<small>Não consegui ler esta linha.</small>':'')),
+    classes:itens.map(l=>['no','ok',''][l.est])}
+}
+// usa o passo a passo quando dá; senão, o cálculo geral
+function resolver(src){try{return solve(src)}catch{return geral(src)}}
+function conferir(eq,texto){try{const o=parse(eq),g=o.r?add(o.l,o.r,-1).length-1:0;if(g===1||g===2)return confere(eq,texto)}catch{}return confereGeral(eq,texto)}
+
+// desenha as frações com numerador em cima e denominador embaixo
+function bonito(txt){
+  let i=0;
+  const semPar=a=>a.par?a.dentro:a.h;
+  const grupo=fim=>{const out=[];
+    const atomo=()=>{
+      while(txt[i]===' ')i++;
+      let pre='';while(i<txt.length&&'-√∛'.includes(txt[i]))pre+=txt[i++];
+      let a;
+      if(txt[i]==='('){i++;const d=grupo(')'),f=txt[i]===')'?(i++,')'):'';a={par:!pre&&!!f,dentro:d,h:pre+'('+d+f}}
+      else{const m=/^[0-9x.,π²³e]*/.exec(txt.slice(i))[0];i+=m.length;a={h:pre+m}}
+      const p=/^(\^\d+|[²³])/.exec(txt.slice(i));if(p){i+=p[0].length;a={h:a.h+p[0]}}
+      return a};
+    while(i<txt.length&&txt[i]!==fim){
+      const c=txt[i];
+      if(c==='/'||c==='÷'){i++;
+        while(out.length&&out[out.length-1].h===' ')out.pop();
+        const n=out.pop()||{h:''},d=atomo();
+        out.push({h:`<span class="fr" role="math"><span>${semPar(n)||'□'}</span><span class="sr">/</span><span>${semPar(d)||'□'}</span></span>`})}
+      else if(/[0-9x.,π√∛(e]/.test(c)||c==='-'&&/[0-9x(√]/.test(txt[i+1]||'')){const k=i;out.push(atomo());if(i===k)out.push({h:txt[i++]})}
+      else{out.push({h:c==='<'?'&lt;':c==='&'?'&amp;':c});i++}}
+    return out.map(a=>a.h).join('')};
+  return grupo(null)
+}
+const previa=()=>{const tem=/[\/÷]/.test(inp.value);$('previa').innerHTML=tem?bonito(inp.value):'';$('previa').hidden=!tem};
+// botão de fração: abre ( )/( ) e, apertado de novo, pula para o denominador
+function fracao(){
+  const e=alvo,s=e.selectionStart,f=e.selectionEnd,v=e.value,prox=v.indexOf(')/(',f);
+  if(s===f&&prox>=0&&!/[\n=]/.test(v.slice(s,prox))&&v.lastIndexOf('(',s-1)>=0&&v.lastIndexOf(')',s-1)<v.lastIndexOf('(',s-1))e.setSelectionRange(prox+3,prox+3);
+  else if(s!==f){e.setRangeText(`(${v.slice(s,f)})/()`,s,f,'end');e.setSelectionRange(e.selectionEnd-1,e.selectionEnd-1)}
+  else{e.setRangeText('()/()',s,f,'end');e.setSelectionRange(s+1,s+1)}
+  e.focus();vazio();save();previa()}
+
+function show(o,err){
+  $('tipo').textContent=o.tipo;if(err)$('res').textContent=o.res;else $('res').innerHTML=bonito(o.res);$('res').className=err?'err':'';
+  $('passos').innerHTML=o.passos.map((s,i)=>`<li class="${o.classes?.[i]||''}">${s}</li>`).join('');
+}
+const vazio=()=>show({tipo:'Resultado',res:'',passos:[modo===1?'Escreva a equação, depois sua resolução, e toque em Conferir.':'Digite uma equação e toque em Resolver.']});
+function run(){if(!inp.value.trim())return vazio();try{if(modo===1){const o=conferir(inp.value,mi.value);return show(o,o.ruim)}show(resolver(inp.value))}catch(e){show({tipo:'Não deu para resolver',res:typeof e==='string'?e:'Confira a equação.',passos:[]},true)}}
+
+// ---------- conferir a conta da pessoa ----------
+const mi=$('minha');let modo=0,alvo=inp;
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function confere(eq,texto){
+  const o=parse(eq);if(!o.r)throw'Escreva a equação original com o sinal =.';
+  const p=add(o.l,o.r,-1),g=p.length-1;
+  if(g<1||g>2)throw'A equação original precisa ser de 1º ou 2º grau.';
+  const [c,b,a=0]=g===2?p:[p[0],p[1],0],D=g===2?b*b-4*a*c:0;
+  const candidatas=g===1?[-p[0]/p[1]]:D<-1e-9?[]:[...new Set((D<=1e-9?[-b/(2*a)]:[(-b-Math.sqrt(D))/(2*a),(-b+Math.sqrt(D))/(2*a)]))];
+  const raizes=candidatas.filter(o.vale);
+  const perto=(u,v,txt='')=>{const d=Math.max(0,...(txt.match(/[.,]\d+/g)||[]).map(m=>m.length-1));
+    return Math.abs(u-v)<=Math.max(1e-7*Math.max(1,Math.abs(v)),d>=2?.6*10**-d:0)};
+  const eRaiz=(v,t)=>raizes.some(r=>perto(v,r,t)),achadas=new Set();
+  const marca=(v,t)=>raizes.forEach((r,i)=>perto(v,r,t)&&achadas.add(i));
+  const certas=()=>raizes.length?raizes.map(val).join(' e '):'não haver solução';
+  // valores de uma expressão sem letras (abre o ±); null se não der para ler
+  const valores=t=>{try{return(t.includes('±')?[t.replace(/±/g,'+'),t.replace(/±/g,'-')]:[t]).map(u=>{const q=parse(u);if(q.r||q.l.length>1)throw 0;return q.l[0]})}catch{return null}};
+
+  const dicaRaiz=v=>{
+    if(candidatas.some(c=>perto(v,c))&&!o.vale(v))return' Esse valor não funciona na equação original, então não é solução.';
+    if(eRaiz(-v))return' O sinal ficou trocado'+(g===2?' (em Bhaskara é -b).':' (ao passar um termo de lado, o sinal muda).');
+    if(g===2&&raizes.some(r=>perto(v,2*a*r)))return' Parece que faltou dividir por 2a.';
+    if(g===1&&o.l[0]&&perto(v,((o.r[0]||0)+o.l[0])/((o.l[1]||0)-(o.r[1]||0))))return' Você passou o número para o outro lado sem trocar o sinal.';
+    if(g===1&&p[0]&&perto(v,-p[1]/p[0]))return' A divisão ficou invertida.';
+    return''};
+
+  function linha(orig){
+    let t=orig.toLowerCase().replace(/[−–]/g,'-').replace(/\+\/?-|\+ou-/g,'±').replace(/delta/g,'δ').replace(/^\s*(logo|então|entao|portanto|⇒|=>|→)[\s,:]*/,'').replace(/[.;]\s*$/,'').trim();
+    if(/sem (solu|ra[ií])|n(ã|a)o (tem|há|ha|existe|possui)|∅|vazio/.test(t))
+      return raizes.length?[0,`Existe solução, sim: ${certas()}.`]:[1];
+    let m=/^s\s*=\s*\{(.*)\}$/.exec(t);
+    if(m){const itens=m[1].split(m[1].includes(';')?';':',').map(valores);
+      if(itens.some(x=>!x))return[2];
+      const vs=itens.flat(),ruim=vs.find(v=>!eRaiz(v));
+      if(ruim!==undefined)return[0,`${num(ruim)} não é raiz. O certo é ${certas()}.`+dicaRaiz(ruim)];
+      vs.forEach(v=>marca(v));
+      return raizes.every(r=>vs.some(v=>perto(v,r)))?[1]:[0,`Faltou raiz no conjunto. O certo é ${certas()}.`]}
+    const partes=t.split(/\s+(?:ou|e)\s+|;|,\s+(?=[a-zδx])/);
+    if(partes.length>1){const rs=partes.map(linha);return rs.find(r=>r[0]===0)||rs.find(r=>r[0]===2)||[1]}
+
+    m=/^([abc])\s*=(.*)$/.exec(t);
+    if(m){const v=valores(m[2]),certo={a:g===2?a:b,b:g===2?b:c,c}[m[1]];
+      if(!v)return[2];
+      if(g!==2&&m[1]==='c')return[2];
+      return perto(v[0],certo)?[1]:[0,`Com a equação na forma … = 0 (${poly(p)} = 0), ${m[1]} = ${num(certo)}, e não ${num(v[0])}.`]}
+
+    const raizRot=/^x\s*(?:'{1,2}|’{1,2}|″|′|[₁₂]|_?[12](?=\s*=))\s*=/;
+    const segs=t.replace(raizRot,'x=').split(/=|≈/).map(x=>x.trim());
+    if(segs.length<2||segs.some(x=>!x))return[2];
+
+    if(segs[0]==='δ'||/^b(²|\^2)\s*-\s*4/.test(segs[0])){
+      if(g!==2)return[0,'Δ só é usado em equação do 2º grau.'];
+      for(const x of segs.slice(1)){
+        if(/[abcδ]/.test(x))continue;
+        const v=valores(x);if(!v)return[2];
+        if(!perto(v[0],D,x)){
+          let d='';
+          if(perto(v[0],b*b+4*a*c))d=' Atenção ao sinal de -4ac.';
+          else if(perto(v[0],-b*b-4*a*c))d=' b² é sempre positivo ou zero: use parênteses, (-b)².';
+          return[0,`"${x}" dá ${num(v[0])}, mas Δ = ${par(b)}² - 4 × ${par(a)} × ${par(c)} = ${num(D)}.`+d]}}
+      return[1]}
+
+    if(segs[0]==='x'&&segs.slice(1).every(x=>!x.includes('x'))){
+      const vistos=[];
+      for(const x of segs.slice(1)){
+        if(/[abcδ]/.test(x))continue;
+        const v=valores(x);if(!v)return[2];
+        const ruim=v.find(n=>!eRaiz(n,x));
+        if(ruim!==undefined)return[0,`Aqui x daria ${num(+ruim.toFixed(6))}, mas o certo é ${certas()}.`+dicaRaiz(ruim)];
+        vistos.push(...v.map(n=>[n,x]))}
+      vistos.forEach(([n,x])=>marca(n,x));
+      return vistos.length?[1]:[2]}
+
+    if(/[abcδ]/.test(t))return[2];
+    if(!t.includes('x')){
+      const qs=segs.map(valores);if(qs.some(q=>!q))return[2];
+      const ruim=qs.find(q=>!perto(q[0],qs[0][0],t));
+      return ruim?[0,`A conta não fecha: um lado dá ${num(qs[0][0])} e o outro dá ${num(ruim[0])}.`]:[1]}
+    for(let i=1;i<segs.length;i++){
+      let li;try{li=parse(segs[i-1]+'='+segs[i])}catch{return[2]}
+      const q=add(li.l,li.r,-1),n=q.length-1;
+      // mesmo grau: os polinômios precisam ser proporcionais
+      const k=q[n]/p[g];
+      if(n===g&&q.every((v,j)=>perto(v,k*p[j]))){
+        if(li.raiz&&!raizes.every(li.vale))return[0,'Esta linha com raiz não vale para a solução. Confira o sinal da raiz.'];
+        continue}
+      let d=`Este passo não é equivalente à equação original. Levando tudo para um lado, a sua linha fica ${poly(q)} = 0, mas deveria ser ${poly(p)} = 0 (ou um múltiplo dela).`;
+      if(g===1&&n===1)d=`Com esta linha, x daria ${num(+(-q[0]/q[1]).toFixed(6))}, mas o certo é ${certas()}.`+dicaRaiz(-q[0]/q[1]);
+      return[0,d]}
+    return[1]}
+
+  const itens=texto.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{let r;try{r=linha(x)}catch{r=[2]}return{x,est:r[0],msg:r[1]}});
+  if(!itens.length)return{tipo:'Conferência',res:'',passos:['Escreva sua resolução, um passo por linha, e toque em Conferir.'],classes:[]};
+  const erro=itens.findIndex(l=>l.est===0),nl=itens.filter(l=>l.est===2).length,falta=raizes.filter((r,i)=>!achadas.has(i));
+  itens.forEach((l,i)=>{if(erro>=0&&i>erro&&l.est===0)l.msg=`Também não está certa. Corrija primeiro a linha ${erro+1}.`});
+  let res,ruim=false;
+  if(erro>=0){res=`✗ Tem um erro na linha ${erro+1}.`;ruim=true}
+  else if(nl)res='Não consegui conferir tudo. Veja as linhas com "?".';
+  else if(falta.length)res=achadas.size?'Até aqui está certo, mas falta uma raiz.':'Os passos estão certos, mas falta chegar no valor de x.';
+  else if(!raizes.length)res='Os passos estão certos. Para terminar, escreva "não tem raiz real".';
+  else res='✓ Está certo!';
+  if(!raizes.length&&erro<0&&!nl&&/sem |n(ã|a)o |∅|vazio/i.test(texto))res='✓ Está certo!';
+  return{tipo:'Conferência da sua conta',res,ruim,
+    passos:itens.map(l=>`<b>${['✗','✓','?'][l.est]}</b> ${esc(l.x)}`+(l.est===0?`<small>${esc(l.msg)}</small>`:l.est===2?'<small>Não consegui ler esta linha.</small>':'')),
+    classes:itens.map(l=>['no','ok',''][l.est])}
+}
+
+function insert(s){const e=alvo,a=e.selectionStart??e.value.length,b=e.selectionEnd??a;e.setRangeText(s,a,b,'end');vazio();save()}
+const touch=matchMedia('(pointer:coarse)').matches;
+if(touch)inp.inputMode=mi.inputMode='none';
+[['x','o'],['x²','o'],['(','o'],[')','o'],['⌫','o'],
+ ['7'],['8'],['9'],['÷','o'],['C','o'],
+ ['4'],['5'],['6'],['×','o'],['^','o'],
+ ['1'],['2'],['3'],['-','o'],['√','o'],
+ ['0'],[','],['=','o'],['+','o'],['◀','o'],
+ ['▶','o'],['abc','o'],['Resolver','go'],['Δ','o sc'],['±','o sc'],['↵ Nova linha','o sc w'],['ou','o sc'],['a/b Fração','o w5'],['sen','o fx'],['cos','o fx'],['tg','o fx'],['log','o fx'],['ln','o fx'],['π','o fx'],['e','o fx'],['∛','o fx'],['abs','o fx w']].forEach(([k,c])=>{
+  const b=document.createElement('button');b.type='button';b.textContent=k;b.className=c||'';
+  if(k==='⌫')b.ariaLabel='Apagar';if(k==='C')b.ariaLabel='Limpar';
+  if(k==='abc'){b.ariaLabel='Alternar teclado do celular';if(!touch){b.textContent='↵';b.ariaLabel='Resolver'}}
+  b.onpointerdown=e=>e.preventDefault();
+  if(k==='Resolver')b.id='go';
+  b.onclick=()=>{
+    const el=alvo,s=el.selectionStart,e=el.selectionEnd;
+    if(k==='Resolver')run();
+    else if(k==='a/b Fração')fracao();
+    else if(k==='abc'){if(!touch)return run();inp.inputMode=mi.inputMode=el.inputMode==='none'?'text':'none';el.blur();el.focus()}
+    else if(k==='C'){el.value='';vazio();save()}
+    else if(k==='⌫'){el.setRangeText('',s===e?Math.max(0,s-1):s,e,'end');vazio();save()}
+    else if(k==='◀'||k==='▶'){const n=Math.max(0,s+(k==='◀'?-1:1));el.setSelectionRange(n,n);el.focus()}
+    else insert(k==='x²'?'²':k==='↵ Nova linha'?'\n':k==='ou'?' ou ':/^(sen|cos|tg|log|ln|abs)$/.test(k)?k+'(':k);
+  };
+  $('keys').append(b);
+});
+document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{inp.value=b.dataset.ex;mi.value='';alvo=modo===1?mi:inp;save();run()});
+function save(){previa();try{localStorage.setItem('eq',inp.value);localStorage.setItem('minha',mi.value);localStorage.setItem('modo',modo)}catch{}}
+function setModo(m){modo=m;document.body.classList.toggle('conf',m===1);document.body.classList.toggle('criar',m===2);$('m2').setAttribute('aria-pressed',m===2);$('m0').setAttribute('aria-pressed',m===0);$('m1').setAttribute('aria-pressed',m===1);$('go').textContent=m===1?'Conferir':'Resolver';alvo=m===1&&inp.value?mi:inp;save();run()}
+$('mais').onclick=e=>e.target.setAttribute('aria-expanded',document.body.classList.toggle('mais'));
+$('m0').onclick=()=>setModo(0);$('m1').onclick=()=>setModo(1);$('m2').onclick=()=>setModo(2);
+inp.onfocus=()=>alvo=inp;mi.onfocus=()=>alvo=mi;
+mi.oninput=()=>{vazio();save()};
+inp.oninput=()=>{vazio();save()};
+inp.onkeydown=e=>{if(e.key==='Enter')run();if(e.key==='Escape'){inp.value='';vazio();save()}};
+let m0=0;try{inp.value=localStorage.getItem('eq')||'';mi.value=localStorage.getItem('minha')||'';m0=+localStorage.getItem('modo')||0}catch{}
+setModo(m0);
+// ---------- criador de contas ----------
+const sorte=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const limpo=v=>+v.toFixed(6);
+const escreve=p=>poly(p.map(limpo)).replace('^3','³');
+function raiz(dif,inteiro){
+  const lim=[9,12,20][dif];
+  for(;;){
+    let v;
+    if(inteiro)v=sorte(dif?-lim:1,lim);
+    else{const d=[2,10,4][dif],m=[6,9,12][dif];v=sorte(dif?-m*d:1,m*d)/d;if(Number.isInteger(v))continue}
+    if(v!==0)return v}
+}
+function criaConta(grau,dif,inteiro){
+  const rs=[];
+  // no 3º grau fácil, uma das raízes é zero (só quando a resposta é exata)
+  if(grau===3&&dif===0&&inteiro)rs.push(0);
+  while(rs.length<grau){
+    // com vírgula: basta uma raiz quebrada nos graus 2 e 3 para os números não ficarem enormes
+    const v=raiz(grau===3&&dif===2&&!inteiro?0:dif,inteiro||rs.length>0&&grau>1&&dif<2);
+    if(!rs.includes(v))rs.push(v)}
+  const a=grau===1?sorte(2,[5,9,12][dif]):dif===0?1:sorte(dif===1?1:2,dif===1?3:4);
+  let p=[a];for(const r of rs){const q=Array(p.length+1).fill(0);p.forEach((c,i)=>{q[i+1]+=c;q[i]-=r*c});p=q}
+  let eq;
+  if(grau===1){
+    const r=rs[0];
+    if(dif===0){const b=sorte(1,12)*(Math.random()<.5?-1:1);eq=`${escreve([b,a])} = ${num(limpo(a*r+b))}`}
+    else if(dif===1){let c;do c=sorte(1,9);while(c===a);const b=sorte(-15,15);eq=`${escreve([b,a])} = ${escreve([limpo(a*r+b-c*r),c])}`}
+    else{let k;do k=sorte(2,6);while(k===a);const m=sorte(1,9),n=sorte(1,9);
+      eq=`${a}(x + ${m}) = ${k}(x - ${n}) + ${num(limpo(a*(r+m)-k*(r-n)))}`.replace('+ -','- ')}
+  }else if(dif===0)eq=`${escreve(p)} = 0`;
+  else{ // passa alguns termos para o lado direito
+    const dir=p.map((c,i)=>i<grau&&(dif===2?i<2:i===0)?limpo(sorte(-9,9)):0);
+    eq=`${escreve(p.map((c,i)=>c+dir[i]))} = ${escreve(dir)}`}
+  return{eq,rs:rs.map(limpo).sort((x,y)=>x-y),grau}
+}
+let conta=null,pontos=0,contou=false;
+const cfg=['grau','dif','formato','escrita'];
+// a conta do jeito escolhido: 2x ou 2 × x
+const texto=()=>$('escrita').value==='s'?conta.eq.replace(/(\d)(?=[x(])/g,'$1 × '):conta.eq;
+function guardaConta(){try{localStorage.setItem('criador',JSON.stringify({conta,pontos,contou,cfg:cfg.map(i=>$(i).value)}))}catch{}}
+function desenhaConta(){
+  $('conta').innerHTML=conta?bonito(texto()):'Escolha as opções e toque em Nova conta.';
+  $('resp').hidden=!conta;$('fb').textContent='';$('pontos').textContent=`Contas acertadas: ${pontos}`;
+  $('campos').innerHTML=conta?conta.rs.map((_,i)=>`<label>x${conta.grau>1?'₁₂₃'[i]:''} = <input id="r${i}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`).join(''):'';
+}
+function novaConta(){conta=criaConta(+$('grau').value,+$('dif').value,$('formato').value==='i');contou=false;desenhaConta();guardaConta()}
+function verifica(){
+  const vals=conta.rs.map((_,i)=>{try{const t=$('r'+i).value.replace(/^\s*x[₁₂₃0-9]?\s*=/i,'');const q=parse(t);return t.trim()&&!q.r&&!q.raiz&&q.l.length===1?q.l[0]:null}catch{return null}});
+  const fb=$('fb');fb.className='no';
+  if(vals.some(v=>v===null)){fb.textContent=conta.grau>1?`Preencha os ${conta.grau} campos com números (a ordem não importa).`:'Digite um número.';return}
+  const sobra=[...conta.rs],certo=vals.map(v=>{const k=sobra.findIndex(r=>Math.abs(r-v)<1e-6);if(k<0)return false;sobra.splice(k,1);return true});
+  const n=certo.filter(Boolean).length;
+  certo.forEach((c,i)=>$('r'+i).className=c?'ok':'no');
+  if(n===conta.rs.length){fb.className='ok';fb.textContent='✓ Acertou!';if(!contou){contou=true;pontos++;$('pontos').textContent=`Contas acertadas: ${pontos}`;guardaConta()}}
+  else fb.textContent=conta.grau===1?'✗ Ainda não. Tente de novo.':`✗ Você acertou ${n} de ${conta.rs.length}. Os campos em vermelho estão errados.`;
+}
+$('nova').onclick=novaConta;
+$('apagar').onclick=()=>{conta=null;contou=false;desenhaConta();guardaConta()};
+$('escrita').onchange=()=>{if(conta)$('conta').innerHTML=bonito(texto());guardaConta()};
+$('verificar').onclick=verifica;
+$('campos').onkeydown=e=>{if(e.key==='Enter')verifica()};
+$('campos').oninput=e=>{e.target.className='';$('fb').textContent=''};
+$('gabarito').onclick=()=>{contou=true;guardaConta();$('fb').className='';$('fb').textContent='Resposta: '+conta.rs.map(num).join(' ; ')};
+// resolução completa, escrita linha por linha, para o modo "Conferir minha conta"
+function resolucao(){
+  const o=parse(conta.eq),p=add(o.l,o.r,-1),g=p.length-1,L=[`${poly(p)} = 0`],rs=conta.rs;
+  if(g===1){const [b,a]=p;L.push(`${num(a)}x = ${num(limpo(-b))}`,`x = ${num(limpo(-b))} / ${par(a)}`,`x = ${num(rs[0])}`)}
+  else if(g===2){const [c,b,a]=p,D=limpo(b*b-4*a*c);
+    L.push(`a = ${num(a)}, b = ${num(b)}, c = ${num(c)}`,
+      `Δ = b² - 4ac = ${par(b)}² - 4 × ${par(a)} × ${par(c)} = ${num(D)}`,
+      `x = (${num(-b)} ± √${num(D)}) / ${num(2*a)}`);
+    rs.forEach((r,i)=>L.push(`x${'₁₂'[i]} = ${num(r)}`))}
+  else{const f=r=>r===0?'x':r<0?`(x + ${num(-r)})`:`(x - ${num(r)})`,a=p[3];
+    L.push(`${a===1?'':num(a)+' × '}${rs.map(f).join('')} = 0`);
+    rs.forEach((r,i)=>L.push(`x${'₁₂₃'[i]} = ${num(r)}`))}
+  return L.join('\n')}
+$('passo').onclick=()=>{contou=true;guardaConta();inp.value=texto();mi.value=resolucao();setModo(1);scrollTo(0,0)};
+$('minhaconta').onclick=()=>{inp.value=texto();mi.value='';setModo(1);mi.focus();scrollTo(0,0)};
+try{const d=JSON.parse(localStorage.getItem('criador'));if(d){conta=d.conta;pontos=d.pontos|0;contou=d.contou;cfg.forEach((i,k)=>{if(d.cfg[k])$(i).value=d.cfg[k]})}}catch{}
+desenhaConta();
+
+</script>
+</body>
+</html>
