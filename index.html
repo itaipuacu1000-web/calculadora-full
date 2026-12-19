@@ -623,11 +623,49 @@ function eq1(r,dif){
     ['a(x+m)+k(x+n)=b(x+p)',()=>{const a=sorte(2,6),k=sorte(2,6),b=nz(2,9,a+k),m=nz(-9,9),n=nz(-9,9),p=(a*(r+m)+k*(r+n))/b-r;return p&&limp(p)&&Math.abs(p)<30?`${a}(x ${sg(m)}) + ${k}(x ${sg(n)}) = ${b}(x ${sg(limpo(p))})`:null}],
     ['(x+m)/a+(x+n)/k=c',()=>{const a=[2,3,4,5,6][sorte(0,4)],k=[2,3,4,5,6][sorte(0,4)],m=nz(-9,9),n=nz(-9,9),c=(r+m)/a+(r+n)/k;return a!==k&&limp(c)?`(x ${sg(m)})/${a} + (x ${sg(n)})/${k} = ${R(c)}`:null}],
     ['ax+b=k(x+m)+c',()=>{const a=sorte(2,9),k=nz(2,9,a),b=nz(-15,15),m=nz(-9,9);return`${escreve([b,a])} = ${k}(x ${sg(m)}) ${sg(a*r+b-k*(r+m))}`}],
-   ]}[dif];
+   ]};
+  const MAIS={
+   0:[
+    ['c=ax',()=>{const a=sorte(2,9);return`${R(a*r)} = ${a}x`}],
+    ['c=x+b',()=>{const b=nz(-15,15);return`${R(r+b)} = x ${sg(b)}`}],
+    ['b-x=c',()=>{const b=sorte(10,25);return`${b} - x = ${R(b-r)}`}],
+    ['b-ax=c',()=>{const a=sorte(2,9),b=sorte(20,60);return`${b} - ${cx(a)} = ${R(b-a*r)}`}],
+    ['x/a+b=c',()=>{const a=[2,3,4,5][sorte(0,3)],b=nz(-9,9);return limp(r/a)?`x/${a} ${sg(b)} = ${R(r/a+b)}`:null}],
+    ['-ax=c',()=>{const a=sorte(2,9);return`-${cx(a)} = ${R(-a*r)}`}],
+    ['ax+bx=c',()=>{const a=sorte(1,8),b=sorte(1,8);return`${cx(a)} + ${cx(b)} = ${R((a+b)*r)}`}],
+    ['ax-bx=c',()=>{const b=sorte(1,7),a=b+sorte(1,5);return`${cx(a)} - ${cx(b)} = ${R((a-b)*r)}`}],
+    ['x+b+c=d',()=>{const b=nz(-9,9),c=nz(-9,9);return`x ${sg(b)} ${sg(c)} = ${R(r+b+c)}`}],
+    ['ax+b+c=d',()=>{const a=sorte(2,9),b=nz(-9,9),c=nz(-9,9);return`${cx(a)} ${sg(b)} ${sg(c)} = ${R(a*r+b+c)}`}],
+   ],
+   1:[
+    ['ax+b=c(x+m)',()=>{const a=sorte(2,9),c=nz(2,9,a),m=nz(-9,9);return`${escreve([limpo(c*(r+m)-a*r),a])} = ${c}(x ${sg(m)})`.replace(/^(.*?) = /,(t,l)=>l+' = ')}],
+    ['a(x+m)=bx+c',()=>{const a=sorte(2,9),b=nz(1,9,a),m=nz(-9,9);return`${a}(x ${sg(m)}) = ${escreve([limpo(a*(r+m)-b*r),b])}`}],
+    ['a(x+m)+b=c',()=>{const a=sorte(2,9),m=nz(-9,9),b=nz(-12,12);return`${a}(x ${sg(m)}) ${sg(b)} = ${R(a*(r+m)+b)}`}],
+    ['b-a(x+m)=c',()=>{const a=sorte(2,9),m=nz(-9,9),b=sorte(5,40);return`${b} - ${a}(x ${sg(m)}) = ${R(b-a*(r+m))}`}],
+    ['x/a+x/k=c',()=>{const a=sorte(2,5),k=nz(2,6,a),c=r/a+r/k;return limp(c)?`x/${a} + x/${k} = ${R(c)}`:null}],
+    ['ax/b=c',()=>{const a=sorte(2,9),b=sorte(2,5),c=a*r/b;return a%b&&limp(c)?`${a}x/${b} = ${R(c)}`:null}],
+    ['(ax+b)/c=d',()=>{const a=sorte(2,6),c=sorte(2,5),b=nz(-9,9),d=(a*r+b)/c;return limp(d)?`(${escreve([b,a])})/${c} = ${R(d)}`:null}],
+    ['ax+b=(x+m)/c',()=>{const a=sorte(2,6),c=sorte(2,5),m=nz(-9,9),b=(r+m)/c-a*r;return b&&limp(b)&&Math.abs(b)<40?`${escreve([limpo(b),a])} = (x ${sg(m)})/${c}`:null}],
+    ['ax+b+cx=d',()=>{const a=sorte(2,9),c=sorte(1,9),b=nz(-15,15);return`${escreve([b,a])} + ${cx(c)} = ${R((a+c)*r+b)}`}],
+    ['a-bx=c-dx',()=>{const b=sorte(1,9),d=nz(1,9,b),a=nz(-15,15);return`${R(a)} - ${cx(b)} = ${R(a+(d-b)*r)} - ${cx(d)}`}],
+   ],
+   2:[
+    ['a(x+m)+c=k(x+n)',()=>{const a=sorte(2,9),k=nz(2,9,a),m=nz(-9,9),n=nz(-9,9);return`${a}(x ${sg(m)}) ${sg(k*(r+n)-a*(r+m))} = ${k}(x ${sg(n)})`}],
+    ['a(x+m)-(x+n)/k=c',()=>{const a=sorte(2,6),k=sorte(2,5),m=nz(-9,9),n=nz(-9,9),c=a*(r+m)-(r+n)/k;return limp(c)?`${a}(x ${sg(m)}) - (x ${sg(n)})/${k} = ${R(c)}`:null}],
+    ['(ax+b)/c=(dx+e)/f',()=>{const a=sorte(2,6),d=sorte(2,6),c=sorte(2,5),f=sorte(2,5),b=nz(-9,9),e=f*(a*r+b)/c-d*r;return a*f!==d*c&&e&&limp(e)&&Math.abs(e)<40?`(${escreve([b,a])})/${c} = (${escreve([limpo(e),d])})/${f}`:null}],
+    ['a(bx+m)=c',()=>{const a=sorte(2,5),b=sorte(2,5),m=nz(-9,9);return`${a}(${escreve([m,b])}) = ${R(a*(b*r+m))}`}],
+    ['a(x+m)-k(x+n)=b(x+p)',()=>{const a=sorte(4,9),k=sorte(2,a-2),m=nz(-9,9),n=nz(-9,9),b=sorte(2,9),p=(a*(r+m)-k*(r+n))/b-r;return b!==a-k&&p&&limp(p)&&Math.abs(p)<30?`${a}(x ${sg(m)}) - ${k}(x ${sg(n)}) = ${b}(x ${sg(limpo(p))})`:null}],
+    ['a(x+m)+k=b(x+n)+c',()=>{const a=sorte(2,9),b=nz(2,9,a),k=nz(-9,9),m=nz(-9,9),n=nz(-9,9);return`${a}(x ${sg(m)}) ${sg(k)} = ${b}(x ${sg(n)}) ${sg(a*(r+m)+k-b*(r+n))}`}],
+    ['x/a+x/k=(x+m)/b',()=>{const [a,k,b]=[0,0,0].map(()=>sorte(2,6)),m=b*(r/a+r/k)-r;return a!==k&&Math.abs(1/a+1/k-1/b)>1e-9&&m&&limp(m)&&Math.abs(m)<30?`x/${a} + x/${k} = (x ${sg(limpo(m))})/${b}`:null}],
+    ['(a(x+m))/b=c',()=>{const a=sorte(2,7),b=sorte(2,6),m=nz(-9,9),c=a*(r+m)/b;return a%b&&limp(c)?`(${a}(x ${sg(m)}))/${b} = ${R(c)}`:null}],
+    ['a-(x+m)=b(x+n)',()=>{const b=sorte(2,9),m=nz(-9,9),n=nz(-9,9);return`${R(r+m+b*(r+n))} - (x ${sg(m)}) = ${b}(x ${sg(n)})`}],
+    ['a(bx+m)=k(x+n)+c',()=>{const a=sorte(2,4),b=sorte(2,4),k=nz(2,9,a*b),m=nz(-9,9),n=nz(-9,9);return`${a}(${escreve([m,b])}) = ${k}(x ${sg(n)}) ${sg(a*(b*r+m)-k*(r+n))}`}],
+   ]};
+  const TT=T[dif].concat(MAIS[dif]);
   for(;;){
-    const [nome,f]=T[sorte(0,T.length-1)];
+    const [nome,f]=TT[sorte(0,TT.length-1)];
     if(nome===ultimoCorpo&&Math.random()<.85)continue; // evita repetir o mesmo formato em seguida
-    const e=f();if(e){ultimoCorpo=nome;return e}}
+    const e=f();if(e&&!(Number.isInteger(r)&&/\([^)]*,/.test(e))){ultimoCorpo=nome;return e}}
 }
 function criaConta(grau,dif,inteiro){
   const rs=[];
