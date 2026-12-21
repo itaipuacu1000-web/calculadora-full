@@ -1,0 +1,12 @@
+{
+  "name": "calculadora-full",
+  "version": "1.0.0",
+  "description": "Calculadora de equações de 1º, 2º e 3º grau, com conferência de resolução e criador de contas",
+  "private": true,
+  "scripts": {
+    "test": "node tests/validar-geradores.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.40.0"
+  }
+}
