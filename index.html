@@ -444,7 +444,11 @@ const mi=$('minha');let modo=0,alvo=inp;
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function confere(eq,texto){
   const o=parse(eq);if(!o.r)throw'Escreva a equação original com o sinal =.';
-  const p=add(o.l,o.r,-1),g=p.length-1;
+  let p=add(o.l,o.r,-1);
+  // com frações (1/3...) os coeficientes são tratados já multiplicados por um número que os deixa limpos
+  const limpaC=v=>Math.abs(v*10000-Math.round(v*10000))<1e-6;
+  if(p.length<=3&&!p.every(limpaC))for(let m=2;m<=120;m++)if(p.every(c=>limpaC(c*m))){p=p.map(c=>+(c*m).toFixed(6));break}
+  const g=p.length-1;
   if(g<1||g>2)throw'A equação original precisa ser de 1º ou 2º grau.';
   const [c,b,a=0]=g===2?p:[p[0],p[1],0],D=g===2?b*b-4*a*c:0;
   const candidatas=g===1?[-p[0]/p[1]]:D<-1e-9?[]:[...new Set((D<=1e-9?[-b/(2*a)]:[(-b-Math.sqrt(D))/(2*a),(-b+Math.sqrt(D))/(2*a)]))];
@@ -667,6 +671,67 @@ function eq1(r,dif){
     if(nome===ultimoCorpo&&Math.random()<.85)continue; // evita repetir o mesmo formato em seguida
     const e=f();if(e&&!(Number.isInteger(r)&&/\([^)]*,/.test(e))){ultimoCorpo=nome;return e}}
 }
+// equações de 2º grau: vários "corpos" por dificuldade, além dos números sorteados
+let ultimoCorpo2='';
+function eq2(dif,inteiro,rs,A){
+  const [r1,r2]=rs,S=limpo(r1+r2),P=limpo(r1*r2),B=limpo(-A*S),C=limpo(A*P);
+  const R=v=>num(limpo(v)),sg=v=>v<0?'- '+R(-v):'+ '+R(v);
+  const cf=c=>c===1?'':c===-1?'-':R(c);
+  const tm=(c,v)=>`${c<0?'-':'+'} ${Math.abs(c)===1?'':R(Math.abs(c))}${v}`;
+  const nz=(lo,hi,fora)=>{let v;do v=sorte(lo,hi);while(v===0||v===fora);return v};
+  const limp=v=>Math.abs(v*100-Math.round(v*100))<1e-6;
+  const lim=[6,9,12][dif];
+  const pos=()=>sorte(1,lim)+(inteiro?0:.5);              // raiz positiva para os casos x² = k
+  const pol=escreve([C,B,A]);
+  const E={
+   0:[
+    ['ax²+bx+c=0',()=>`${pol} = 0`],
+    ['ax²+bx=-c',()=>`${escreve([0,B,A])} = ${R(-C)}`],
+    ['ax²+c=-bx',()=>`${escreve([C,0,A])} = ${escreve([0,-B])}`],
+    ['ax²=-bx-c',()=>`${escreve([0,0,A])} = ${escreve([-C,-B])}`],
+    ['0=ax²+bx+c',()=>`0 = ${pol}`],
+    ['(x-r1)(x-r2)=0',()=>`${cf(A)}(x ${sg(-r1)})(x ${sg(-r2)}) = 0`],
+    ['c+bx+ax²=0',()=>B?`${R(C)} ${tm(B,'x')} ${tm(A,'x²')} = 0`:null],
+    ['x²=k',()=>{const s=pos();return{eq:`x² = ${R(s*s)}`,rs:[-s,s]}}],
+    ['x²-k=0',()=>{const s=pos();return{eq:`x² - ${R(s*s)} = 0`,rs:[-s,s]}}],
+    ['ax²=k',()=>{const s=pos(),a=sorte(2,5);return{eq:`${a}x² = ${R(a*s*s)}`,rs:[-s,s]}}],
+    ['x²-bx=0',()=>{const b=(inteiro?nz(-12,12):(nz(1,9)+.5)*(Math.random()<.5?-1:1));return{eq:`x² ${tm(-b,'x')} = 0`,rs:[0,b].sort((u,v)=>u-v)}}],
+    ['x²=bx',()=>{const b=(inteiro?nz(-12,12):(nz(1,9)+.5)*(Math.random()<.5?-1:1));return Math.abs(b)===1?null:{eq:`x² = ${R(b)}x`,rs:[0,b].sort((u,v)=>u-v)}}],
+   ],
+   1:[
+    ['passa constante',()=>{const d=limpo(sorte(-9,9));return`${escreve([C+d,B,A])} = ${R(d)}`}],
+    ['x(x-S)=-P',()=>S?`${cf(A)}x(x ${sg(-S)}) = ${R(-A*P)}`:null],
+    ['(x+m)²=k',()=>{const m=nz(-9,9),s=pos();return{eq:`(x ${sg(m)})² = ${R(s*s)}`,rs:[-m-s,-m+s]}}],
+    ['(x+m)(x+n)=k',()=>{const m=nz(-9,9),n=limpo(-S-m);return n?`${cf(A)}(x ${sg(m)})(x ${sg(n)}) = ${R(A*(m*n-P))}`:null}],
+    ['ax²+(b+c)x=cx-c',()=>{const c=nz(-9,9);return`${escreve([0,B+c,A])} = ${escreve([-C,c])}`}],
+    ['(x+m)²=nx+k',()=>{if(A!==1)return null;const m=nz(-6,6),n=limpo(2*m+S);return n?`(x ${sg(m)})² = ${cf(n)}x ${sg(m*m-P)}`:null}],
+    ['ax²+c+d=d',()=>{const d=nz(-12,12);return`${escreve([C+d,B,A])} = ${R(d)}`}],
+    ['(a+k)x²…=kx²…',()=>{const k=nz(1,3),d=nz(-9,9);return`${escreve([C+d,B,A+k])} = ${escreve([d,0,k])}`}],
+    ['-bx-c=ax²',()=>`${escreve([-C,-B])} = ${escreve([0,0,A])}`],
+    ['a(x²+bx)=-c',()=>A>=2&&S?`${A}(x² ${tm(-S,'x')}) = ${R(-C)}`:null],
+    ['x(x-S)+c=c-P',()=>A===1&&S?`x(x ${sg(-S)}) ${sg(nz(-9,9))} = 0`.replace(/.*/,()=>{const c=nz(-9,9);return`x(x ${sg(-S)}) ${sg(c)} = ${R(c-P)}`}):null],
+   ],
+   2:[
+    ['passa 2 termos',()=>{const d=[limpo(sorte(-9,9)),limpo(sorte(-9,9)),0];return`${escreve([C+d[0],B+d[1],A])} = ${escreve(d)}`}],
+    ['a(x+m)²=k',()=>{const m=nz(-9,9),s=pos();return{eq:`${A}(x ${sg(m)})² = ${R(A*s*s)}`,rs:[-m-s,-m+s]}}],
+    ['a(x+m)(x+n)=ak(x+p)',()=>{const m=nz(-9,9),n=nz(-9,9),k=limpo(S+m+n);if(!k)return null;const p=limpo((m*n-P)/k);if(!limp(p)||inteiro&&!Number.isInteger(p))return null;return`${A}(x ${sg(m)})(x ${sg(n)}) = ${cf(limpo(A*k))}(x ${sg(p)})`}],
+    ['(x+m)²+(x+n)²=k',()=>{const m=nz(-9,9),n=limpo(-S-m);return n?`(x ${sg(m)})² + (x ${sg(n)})² = ${R(m*m+n*n-2*P)}`:null}],
+    ['(ax+m)(x+n)=k',()=>{const n=nz(-9,9),m=limpo(-A*(S+n));return m?`(${A}x ${sg(m)})(x ${sg(n)}) = ${R(m*n-A*P)}`:null}],
+    ['ax²+..=k(x+m)',()=>{const k=nz(2,9),m=nz(-9,9);return`${escreve([C+k*m,B+k,A])} = ${k}(x ${sg(m)})`}],
+    ['x(ax+b)=c',()=>`x(${A}x ${sg(B)}) = ${R(-C)}`],
+    ['a(x+m)²=kx+c',()=>{const m=nz(-4,4),k=limpo(2*A*m+A*S);return k?`${A}(x ${sg(m)})² = ${cf(k)}x ${sg(A*m*m-A*P)}`:null}],
+    ['(x²-Sx)/d=-P/d',()=>{const d=sorte(2,5);return S&&limp(P/d)?`(x² ${tm(-S,'x')})/${d} = ${R(-P/d)}`:null}],
+    ['(ax+m)²=k',()=>{const m=limpo(-A*S/2),t=limpo(A*Math.abs(r2-r1)/2);return m&&limp(m)&&limp(t*t)?`(${A}x ${sg(m)})² = ${R(t*t)}`:null}],
+    ['a(x²-Sx)=-aP',()=>S?`${A}(x² ${tm(-S,'x')}) = ${R(-A*P)}`:null],
+   ]}[dif];
+  for(;;){
+    const [nome,f]=E[sorte(0,E.length-1)];
+    if(nome===ultimoCorpo2&&Math.random()<.85)continue;
+    const o=f();if(!o)continue;
+    const eq=typeof o==='string'?o:o.eq;
+    if(eq.length>64||(inteiro&&/\([^)]*,/.test(eq)))continue;
+    ultimoCorpo2=nome;return typeof o==='string'?{eq}:o}
+}
 function criaConta(grau,dif,inteiro){
   const rs=[];
   // no 3º grau fácil, uma das raízes é zero (só quando a resposta é exata)
@@ -679,6 +744,7 @@ function criaConta(grau,dif,inteiro){
   let p=[a];for(const r of rs){const q=Array(p.length+1).fill(0);p.forEach((c,i)=>{q[i+1]+=c;q[i]-=r*c});p=q}
   let eq;
   if(grau===1)eq=eq1(rs[0],dif);
+  else if(grau===2){const o=eq2(dif,inteiro,rs,a);eq=o.eq;if(o.rs){rs.length=0;rs.push(...o.rs)}}
   else if(dif===0)eq=`${escreve(p)} = 0`;
   else{ // passa alguns termos para o lado direito
     const dir=p.map((c,i)=>i<grau&&(dif===2?i<2:i===0)?limpo(sorte(-9,9)):0);
@@ -717,8 +783,8 @@ $('gabarito').onclick=()=>{contou=true;guardaConta();$('fb').className='';$('fb'
 function resolucao(){
   const o=parse(conta.eq);let p=add(o.l,o.r,-1);
   // com frações os coeficientes podem não fechar (1/3...): multiplica tudo por um número que os deixe limpos
-  const limpa=v=>Math.abs(v*1000-Math.round(v*1000))<1e-6;
-  if(p.length===2&&!p.every(limpa)){for(let m=2;m<=120;m++)if(p.every(c=>limpa(c*m))){p=p.map(c=>limpo(c*m));break}}
+  const limpa=v=>Math.abs(v*10000-Math.round(v*10000))<1e-6;
+  if(p.length<=3&&!p.every(limpa)){for(let m=2;m<=120;m++)if(p.every(c=>limpa(c*m))){p=p.map(c=>limpo(c*m));break}}
   const g=p.length-1,L=[`${poly(p)} = 0`],rs=conta.rs;
   if(g===1){const [b,a]=p;L.push(`${num(a)}x = ${num(limpo(-b))}`,`x = ${num(limpo(-b))} / ${par(a)}`,`x = ${num(rs[0])}`)}
   else if(g===2){const [c,b,a]=p,D=limpo(b*b-4*a*c);
